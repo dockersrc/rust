@@ -469,6 +469,7 @@ repo-owned. Their `@@Template` header governs maintenance:
   `#!/usr/bin/env sh`, `set -e` only (`pipefail` is a bashism — must NOT appear)
 - `@@Template : shell/bash` — synced from `shell/bash`; `set -eo pipefail` required
 - No `@@Template` header — hand-written; never modified by tooling
+- A script with `#!/usr/bin/env bash` runs in an image that has bash: Alpine-based images (`alpine`, `python:alpine`, `node:alpine`) have only the BusyBox `sh`, so an image that runs bash scripts is built FROM a Debian-based base (`debian`, `python:slim`, `node:slim`) or installs bash first (`apk add --no-cache bash`)
 
 ## init.d scripts — critical rules
 
