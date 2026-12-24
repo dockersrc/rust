@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
 # - - - - - - - - - - - - - - - - - - - - - - - - -
-##@Version           :  202605311104-git
+##@Version           :  202612241242-git
 # @@Author           :  Jason Hempstead
 # @@Contact          :  jason@casjaysdev.pro
 # @@License          :  WTFPL
@@ -66,9 +66,15 @@ echo ""
 
 # - - - - - - - - - - - - - - - - - - - - - - - - -
 run_step() {
-  local label="$1"; shift
+  local label="$1" status=0
+  shift
   echo "── ${label}"
-  "$@"
+  "$@" || status=$?
+  if [ "$status" -ne 0 ]; then
+    echo "❌ FAILED: ${label} (exit ${status})" >&2
+    exit "$status"
+  fi
+  echo "✅ ${label}"
   echo ""
 }
 
@@ -85,4 +91,4 @@ run_step "cargo test --all" cargo test --all "${test_flags[@]}"
 # 4. Build the release binary (static if CARGO_BUILD_TARGET is set)
 run_step "cargo build --release" cargo build --all "${build_flags[@]}"
 
-echo "✅ Done."
+echo "✅ All steps passed."

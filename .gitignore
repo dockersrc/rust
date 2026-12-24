@@ -1,4 +1,4 @@
-# gitignore created on 04/22/26 at 19:23
+# gitignore created on 12/24/26 at 12:51
 # Disable reminder in prompt
 ignoredirmessage
 
@@ -6,10 +6,12 @@ ignoredirmessage
 **/.build_failed*
 
 # OS generated files
+
 ### Linux ###
+# Backup files left by editors
 *~
 
-# temporary files which can be created if a process still has a handle open of a deleted file
+# Temporary files left when a process holds an open handle to a deleted file
 .fuse_hidden*
 
 # KDE directory preferences
@@ -18,11 +20,11 @@ ignoredirmessage
 # Linux trash folder which might appear on any partition or disk
 .Trash-*
 
-# .nfs files are created when an open file is removed but is still being accessed
+# NFS stale file handles
 .nfs*
 
 ### macOS ###
-# General
+.DS_Store
 .DS_Store?
 .AppleDouble
 .LSOverride
@@ -46,19 +48,22 @@ Network Trash Folder
 Temporary Items
 .apdisk
 
-### macOS Patch ###
 # iCloud generated files
 *.icloud
 
 ### Windows ###
-# Windows thumbnail cache files
 Thumbs.db
 Thumbs.db:encryptable
 ehthumbs.db
 ehthumbs_vista.db
 
-# Dump file
+# Crash dump files
 *.stackdump
+
+# Core dumps (Linux/macOS)
+core
+core.*
+vgcore.*
 
 # Folder config file
 [Dd]esktop.ini
@@ -73,61 +78,8 @@ $RECYCLE.BIN/
 *.msm
 *.msp
 
-# misc
-!*/README*
-!inc/main.bash
-
 # Windows shortcuts
 *.lnk
-
-# ignore commit message
-**/.gitcommit
-
-# ignore .build_failed files
-**/.build_failed*
-
-# ignore .bak files
-**/*.bak
-
-# ignore .no_push files
-**/.no_push
-
-# ignore .no_git files
-**/.no_git
-
-# ignore .installed files
-**/.installed
-
-# ignore work in progress files
-**/*.rewrite.sh
-**/*.refactor.sh
-
-
-# Backup files left by editors
-
-# Temporary files left when a process holds an open handle to a deleted file
-
-
-
-# NFS stale file handles
-
-.DS_Store
-
-
-
-
-
-
-# Crash dump files
-
-# Core dumps (Linux/macOS)
-core
-core.*
-vgcore.*
-
-
-
-
 
 ### Editors ###
 # Visual Studio Code
@@ -231,7 +183,7 @@ __pycache__/
 .eggs/
 .venv/
 venv/
-env/
+/env/
 
 ### Logs ###
 *.log
@@ -241,7 +193,7 @@ yarn-debug.log*
 yarn-error.log*
 
 ### Temporary and cache ###
-tmp/
+/tmp/
 .tmp/
 *.tmp
 *.cache
@@ -258,17 +210,29 @@ htmlcov/
 .tox/
 
 ### Misc — always allow ###
+!*/README*
+!inc/main.bash
 
 ### Project-specific patterns ###
 # ignore commit message files
+**/.gitcommit
 
 # ignore backup files
+**/*.bak
 
+# ignore .no_push files
+**/.no_push
+**/.nopush
 
+# ignore .no_git files
+**/.no_git
 
 # ignore .installed marker files
+**/.installed
 
 # ignore work-in-progress rewrite/refactor scripts
+**/*.rewrite.sh
+**/*.refactor.sh
 
 # ignore local override scripts and configs
 **/*.local.sh

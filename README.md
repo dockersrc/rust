@@ -1,10 +1,25 @@
-# rust
+## 👋 Welcome to rust 🚀
 
 A Docker image that ships the **latest stable Rust toolchain** (fetched from
 `static.rust-lang.org` at image build time, SHA256-verified) together with a
 comprehensive set of tools for building, testing, linting, formatting,
 debugging, profiling, fuzzing, and releasing Rust projects. Based on Alpine
 with full musl static-build support and 30 pre-installed cross-compile targets.
+
+---
+
+## Install my system scripts
+
+```shell
+ sudo bash -c "$(curl -q -LSsf "https://github.com/systemmgr/installer/raw/main/install.sh")"
+ sudo systemmgr --config && sudo systemmgr install scripts
+```
+
+## Automatic install/update
+
+```shell
+dockermgr update os rust
+```
 
 ---
 
@@ -17,12 +32,6 @@ docker pull casjaysdev/rust:latest
 ---
 
 ## 🚀 Install and run container
-
-```shell
-dockermgr update rust
-```
-
-Or manually:
 
 ```shell
 dockerHome="/srv/$USER/docker/casjaysdevdocker/rust/rust/latest/volumes"
@@ -48,8 +57,8 @@ docker run -d \
 ## ⚡ rust-workflow
 
 **`rust-workflow`** is a four-step pipeline included in the image. It must
-be called explicitly — running the container with no arguments starts it in
-monitoring mode, it does not execute `rust-workflow` automatically:
+be called explicitly: with no arguments the container stays running and does
+not build anything.
 
 ```
 fmt check  →  clippy -D warnings  →  cargo test --all  →  cargo build --release
@@ -61,6 +70,9 @@ docker run --rm -it \
   -v "$PWD:/app" \
   casjaysdev/rust:latest rust-workflow
 ```
+
+The workflow stops at the first failing step, prints
+`❌ FAILED: <step> (exit <code>)` and exits with that code.
 
 Override the working directory with `CARGO_WORKDIR`, or target a specific
 cross-compile triple with `CARGO_BUILD_TARGET`:
@@ -150,7 +162,25 @@ volumes:
 
 ---
 
+## 🚦 Exit status and output
+
+- A command passed to the container runs with `exec`, so its exit status is
+  the container's.
+- Startup is quiet (`ENTRYPOINT_MESSAGE=no`), so captured output holds only
+  what your command prints.
+- Services stream errors only (`ENTRYPOINT_STREAM_LOGS=errors`).
+
+---
+
 ## 🔧 Included tools
+
+### Shell
+
+| Tool | Purpose |
+|------|---------|
+| `bash` | Shell |
+| `shfmt` | Shell script formatter |
+| `shellcheck` | Shell script linter |
 
 ### Toolchain (via rustup — stable)
 
@@ -323,15 +353,11 @@ Run miri with: `cargo +nightly miri test`
 | `sqlx-cli` | Compile-time SQL verification and migration runner for sqlx |
 | `sea-orm-cli` | Migration generator and entity scaffolder for SeaORM |
 
-Both are built with `rustls` instead of `native-tls` (pure-Rust TLS stack,
-no OpenSSL dependency) and support postgres, mysql, and sqlite. Projects with
-unusual feature requirements may `cargo install` them again with different flags.
-
 ---
 
 ## 💾 Cache & persistence
 
-Four paths are declared as Docker `VOLUME`s:
+The image declares no `VOLUME`. Mount these paths to keep them:
 
 | Volume path | Contents |
 |-------------|----------|
@@ -360,24 +386,23 @@ docker run --rm -v "$PWD:/app" \
   casjaysdev/rust:latest
 ```
 
-### sccache compilation caching (on by default)
+### sccache compilation caching
 
-`sccache` is installed and **active by default**. `RUSTC_WRAPPER=sccache` is
-set in `/etc/profile.d/rust.sh` so every login shell automatically routes
-`rustc` invocations through the cache. `SCCACHE_DIR` points to
-`/root/.cache/sccache`, which is declared as a Docker volume.
+`sccache` is installed. `/etc/profile.d/rust.sh` sets
+`RUSTC_WRAPPER=sccache`, so it is active in login shells (`bash -l`). A
+command passed straight to the container does not use it unless you set the
+variable:
 
 ```shell
 docker run --rm -v "$PWD:/app" \
+  -e RUSTC_WRAPPER=sccache \
   -v rust-sccache:/root/.cache/sccache \
   casjaysdev/rust:latest cargo build --release
 ```
 
-Cache hits skip recompilation entirely, dramatically speeding up incremental
-and repeated builds. `CARGO_INCREMENTAL` is forced to `0` because cargo's own
-incremental compilation conflicts with sccache's shared cache.
-
-To opt out: `-e RUSTC_WRAPPER=`
+`SCCACHE_DIR` is `/root/.cache/sccache`. `CARGO_INCREMENTAL` is `0` because
+incremental compilation conflicts with sccache. To opt out inside a login
+shell, run `unset RUSTC_WRAPPER`.
 
 #### Remote sccache backends
 
@@ -422,6 +447,8 @@ corruption in multi-platform builds.
 
 ## ⚙️ Environment variables
 
+### Rust and `rust-workflow`
+
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `CARGO_HOME` | `/usr/local/share/cargo` | Registry, crates, installed cargo binaries |
@@ -429,10 +456,9 @@ corruption in multi-platform builds.
 | `RUSTUP_TOOLCHAIN` | `stable` | Default channel |
 | `SCCACHE_DIR` | `/root/.cache/sccache` | Local sccache storage directory |
 | `CARGO_INCREMENTAL` | `0` | Disabled — conflicts with sccache shared cache |
-| `RUSTC_WRAPPER` | `sccache` | Active by default; set to empty string to disable |
-| `CARGO_WORKDIR` | *(unset)* | Override working directory for `rust-workflow` |
+| `RUSTC_WRAPPER` | `sccache` in login shells | Compiler wrapper |
+| `CARGO_WORKDIR` | *(current directory)* | Override working directory for `rust-workflow` |
 | `CARGO_BUILD_TARGET` | *(unset)* | Cross-compile triple for `rust-workflow` |
-| `TZ` | `America/New_York` | Override at run time with `-e TZ=...` |
 
 `CARGO_TARGET_DIR` is intentionally **not** set so each project keeps its own
 `./target/` directory. Export it yourself if you want a shared build cache
@@ -444,6 +470,52 @@ Convenience symlinks so standard tools find their home:
 |---------|--------|
 | `/root/.cargo` | `/usr/local/share/cargo` |
 | `/root/.rustup` | `/usr/local/share/rustup` |
+
+### Container runtime
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `TZ` / `TIMEZONE` | `America/New_York` | Time zone |
+| `LANG` | `en_US.UTF-8` | Locale; `LC_ALL` follows it |
+| `ENTRYPOINT_MESSAGE` | `no` | `yes` prints the startup messages |
+| `ENTRYPOINT_STREAM_LOGS` | `errors` | `errors`: service stderr reaches the container log; `all`: stdout and stderr; `yes`: the monitor follows `/data/logs/*/*.log`; `no`: nothing |
+| `DEBUGGER` | *(unset)* | `on` traces the entrypoint, as does a `/config/.debug` file |
+| `DEBUGGER_OPTIONS` | *(unset)* | Extra `set` flags used while debugging |
+| `HEALTH_ENABLED` | `yes` | Healthcheck switch |
+| `ENV_CONTAINER_NAME` | `rust` | Name used in messages |
+| `CUSTOM_DNS` | *(unset)* | `yes` keeps your `/etc/resolv.conf` |
+| `DOCKER_HOST` | `unix://var/run/docker.sock` | Docker endpoint |
+| `BACKUP_DIR` | `/data/backups` | Target of the `backup` command |
+| `BACKUP_MAX_DAYS` | *(unset)* | Days of backups to keep |
+| `BACKUP_RUN_CRON` | *(unset)* | Hours between repeated backups |
+
+Set the host name with `--hostname`, not with `-e`. For a persistent
+override, put `export` lines in `/config/env/*.sh`; those files are read
+last and win.
+
+### Services
+
+The image ships no service. These apply to `init.d` scripts you add to an
+image built from it.
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `PUID`, `PGID` | *(unset)* | User and group a service runs as |
+| `START_SERVICES` | `yes` | Set to `no` once the PID file exists |
+| `CONTAINER_INIT` | `no` | `yes` initializes without running services |
+| `{APPNAME}_ENABLED` | `yes` | Any other value disables that service |
+| `ENTRYPOINT_STOP_SERVICES` | `no` | `yes` stops services cleanly on container stop or failed start |
+| `ENTRYPOINT_EXIT_ON_SERVICE_EXIT` | `no` | `yes` stops the container when a daemon exits |
+| `ENTRYPOINT_STOP_TIMEOUT` | `8` | Seconds to wait for services to stop |
+| `EXIT_ON_SERVICE_FAILURE` | `true` | Exit when two or more services fail to start |
+| `SERVICE_MONITOR_INTERVAL` | `60` | Seconds between process checks |
+| `SERVICE_FAILURE_THRESHOLD` | `3` | Missing processes that end the container |
+
+### Build time
+
+| Name | Kind | Purpose |
+|------|------|---------|
+| `GITHUB_TOKEN` | build secret (`id=github_token`) | Optional; raises the GitHub API rate limit |
 
 ---
 
@@ -556,10 +628,6 @@ QEMU emulation entirely for tool installation:
 |-----|------|
 | `cargo binstall --disable-strategies compile` | Fetches prebuilt binaries from GitHub releases — no compilation, tools without prebuilts are skipped |
 
-Tools with C dependencies use pure-Rust alternatives wherever possible:
-`rustls` instead of `native-tls`/OpenSSL (sqlx-cli, sea-orm-cli, trunk);
-bundled SQLite via `rusqlite`'s `bundled` feature.
-
 **Note:** Some tools may be missing on `linux/arm64` if no prebuilt binary
 exists for that architecture. Core tools (`just`, `cargo-nextest`, `sccache`,
 `cargo-audit`, `cargo-deny`, `hyperfine`, `mdbook`, `dprint`, etc.) have
@@ -574,11 +642,28 @@ arm64 prebuilts; niche tools may be amd64-only.
 
 ---
 
-## 📄 License
+## Get source files
 
-WTFPL
+```shell
+dockermgr download src os rust
+```
+
+## Build container
+
+```shell
+git clone "https://github.com/dockersrc/rust" "$HOME/Projects/github/dockersrc/rust"
+cd "$HOME/Projects/github/dockersrc/rust" && buildx all
+```
 
 ---
 
-🤖 [casjay](https://github.com/casjay)  
-⛵ [casjaysdevdocker](https://github.com/casjaysdevdocker) — [Docker Hub](https://hub.docker.com/r/casjaysdev/rust)  
+## 📄 License
+
+See [LICENSE.md](LICENSE.md)
+
+---
+
+## Authors
+
+🤖 casjay: [Github](https://github.com/casjay) 🤖  
+⛵ casjaysdev: [Github](https://github.com/dockersrc) [Docker](https://hub.docker.com/u/casjaysdev) ⛵
