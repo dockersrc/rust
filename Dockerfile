@@ -424,6 +424,8 @@ ENV CARGO_HOME="/usr/local/share/cargo"
 ENV RUSTUP_TOOLCHAIN="stable"
 ENV SCCACHE_DIR="/root/.cache/sccache"
 ENV CARGO_INCREMENTAL="0"
+# Stub frameworks that let cargo zigbuild link the macOS targets
+ENV SDKROOT="/usr/local/share/macos-sdk"
 
 COPY --from=build /. /
 
@@ -435,4 +437,3 @@ STOPSIGNAL SIGRTMIN+3
 
 ENTRYPOINT [ "tini", "-p", "SIGTERM","--", "/usr/local/bin/entrypoint.sh" ]
 HEALTHCHECK --start-period=10m --interval=5m --timeout=15s CMD [ "/usr/local/bin/entrypoint.sh", "healthcheck" ]
-

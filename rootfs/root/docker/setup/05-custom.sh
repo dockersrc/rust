@@ -114,7 +114,7 @@ rustup target add \
   i686-pc-windows-gnu \
   aarch64-pc-windows-gnullvm
 
-# Cross-compile targets — macOS (pure-Rust only; Apple SDK not bundled)
+# Cross-compile targets — macOS (link against the stubs in /usr/local/share/macos-sdk)
 rustup target add \
   x86_64-apple-darwin \
   aarch64-apple-darwin
