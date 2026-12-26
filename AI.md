@@ -74,6 +74,27 @@ The Docker Hub push org is always `casjaysdev` regardless of where the repo is c
    `1` general error, `2` usage, `69` unavailable (unsupported arch or OS, missing tool,
    download failed), `75` temporary failure, `77` permission denied, `78` invalid
    configuration (sysexits.h for `65`-`78`); `__script_exit N` takes the same codes.
+11. **Truthy/falsey:** Booleans are never hardcoded: every value or reply is read with `__is_true` / `__is_false`, never compared with a literal `yes`, `no`, `1`, `0`, `true`, `false` or `on`. Empty or unset takes the default. `ask` is neither: it means prompt the user and read the reply with the same helpers (an empty reply takes the default, anything else unrecognized asks again; with no TTY the default applies).
+
+```bash
+# The one list of boolean words
+__is_true() {
+  case "$(printf '%s' "${1:-}" | tr '[:upper:]' '[:lower:]')" in
+  1|y|t|yes|true|on|ok|okay|enable|enabled|yep|yup|\
+  yeah|ja|aye|si|oui|da|hai|affirmative|accept|allow|grant|agree|\
+  approve|confirm|permit|include|active|sure|totally|always) return 0 ;;
+  *) return 1 ;;
+  esac
+}
+__is_false() {
+  case "$(printf '%s' "${1:-}" | tr '[:upper:]' '[:lower:]')" in
+  0|n|f|no|false|off|disable|disabled|nope|nah|nay|nee|\
+  nix|nein|non|niet|iie|lie|negative|reject|block|revoke|deny|disagree|\
+  decline|cancel|forbid|exclude|inactive|noway|never|none) return 0 ;;
+  *) return 1 ;;
+  esac
+}
+```
 
 ---
 
@@ -1024,7 +1045,8 @@ functions, download with retries, verification, cleanup. Key excerpt:
 ```bash
 # Set bash options
 set -eo pipefail
-[ "$DEBUGGER" = "on" ] && echo "Enabling debugging" && set -x$DEBUGGER_OPTIONS
+# __is_true: see "Non-negotiable rules"
+__is_true "${DEBUGGER:-}" && echo "Enabling debugging" && set -x$DEBUGGER_OPTIONS
 # Force IPv4 for all curl calls in this script — the base image IPv6 routing
 # intercepts *.github.com and presents a cert for casjay.in, causing SAN mismatch
 printf -- '-4\n' > /root/.curlrc
