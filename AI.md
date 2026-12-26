@@ -644,6 +644,8 @@ Text replaced in web and config files:
 
 ### Directories and files
 
+Any directory under the app's own `/config` and `/data` paths is created by whatever script needs it, when it is missing (`mkdir -p`); a script never fails merely because one is missing, and being unable to create one on a writable volume is a bug in the image.
+
 - `LOCAL_BIN_DIR` / `ENV_LOCAL_BIN_DIR` (`/usr/local/bin`)
 - `WORK_DIR` / `ENV_WORK_DIR`
 - `IMPORT_FROM_GIT` — git URL (`https`, `http`, `git`, `ssh`)
