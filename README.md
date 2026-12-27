@@ -585,6 +585,10 @@ cross build --release --target powerpc64le-unknown-linux-gnu
   framework or symbol fails at the link step. A crate that compiles
   Objective-C (for example `notify-rust` on macOS) cannot build: there are
   no Apple headers.
+- **ARM64 Windows GUI crates** link the DirectX compiler import library the
+  image builds in `/usr/local/lib/windows-arm64`; build with
+  `cargo zigbuild`. `x86_64-pc-windows-gnu` GUI builds use `cargo build`
+  (MinGW), because Zig has no `d3dcompiler` library for that target.
 - **Windows MSVC ABI** (`*-pc-windows-msvc`) is not supported — use
   `*-pc-windows-gnu` or `*-pc-windows-gnullvm`.
 - **Embedded targets** (`thumbv*`, `riscv32*-none-*`) require `no_std` source

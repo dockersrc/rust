@@ -190,7 +190,16 @@ ar = "x86_64-w64-mingw32-ar"
 [target.i686-pc-windows-gnu]
 linker = "i686-w64-mingw32-gcc"
 ar = "i686-w64-mingw32-ar"
+
+[target.aarch64-pc-windows-gnullvm]
+rustflags = ["-Lnative=/usr/local/lib/windows-arm64"]
 CARGOCONFIG
+
+# Zig ships no ARM64 import library for the DirectX compiler that GUI crates link; build it from Zig's definition file
+mkdir -p "/usr/local/lib/windows-arm64"
+zig dlltool -m arm64 -D d3dcompiler_47.dll \
+  -d "/usr/lib/zig/libc/mingw/lib-common/d3dcompiler_47.def" \
+  -l "/usr/local/lib/windows-arm64/libd3dcompiler.a"
 
 # - - - - - - - - - - - - - - - - - - - - - - - - -
 # Symlink every cargo/bin tool into /usr/local/bin so they are reachable
