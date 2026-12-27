@@ -74,6 +74,27 @@ archlinux, web, xorg, go, rust, android). Application images live in the separat
 
 The Docker Hub push org is always `casjaysdev` regardless of where the repo is checked out.
 
+## Path Checks
+
+**Check the type, not just the name. This is the one place for the rules about what a path must be before it is used; other rules point here.**
+
+| Expected | Test |
+|----------|------|
+| Directory, or a link to one | `test -d` |
+| Regular file, or a link to one | `test -f` |
+| Program to run | `test -f` and `test -x` |
+| Socket, named pipe | `test -S`, `test -p` |
+| Anything | `test -e` |
+| Nothing | `! -e` and `! -L`: a broken link fails `-e` but still occupies the name |
+
+- **Missing:** a directory or file that may be created is created, with its parent directories; anything required that cannot be created is an error naming the path
+- **Wrong type:** an error that names the path, what was expected and what was found. It is never deleted, renamed or replaced to make it fit
+- **Not expected:** where nothing should be there, something there is an error or is left alone, never overwritten
+- **A check that fails for another reason** (permission denied, I/O error) is an error, not "missing"
+- **Links** count as what they point to, except where another rule of this document says a link is not followed or not accepted; a link is never replaced by a real file or directory
+- **Where another user or process could swap the path,** check what was actually opened (the handle), not only the name
+- **In the image:** any directory under the app's own `/config` and `/data` paths is created by whatever script needs it (`mkdir -p`); being unable to create one on a writable volume is a bug in the image
+
 ## Non-negotiable rules
 
 1. **`AI.md` is permanent** — never delete it from the repo.
@@ -669,7 +690,7 @@ Text replaced in web and config files:
 
 ### Directories and files
 
-Any directory under the app's own `/config` and `/data` paths is created by whatever script needs it, when it is missing (`mkdir -p`); a script never fails merely because one is missing, and being unable to create one on a writable volume is a bug in the image.
+Creating and checking these paths: "Path Checks".
 
 - `LOCAL_BIN_DIR` / `ENV_LOCAL_BIN_DIR` (`/usr/local/bin`)
 - `WORK_DIR` / `ENV_WORK_DIR`
