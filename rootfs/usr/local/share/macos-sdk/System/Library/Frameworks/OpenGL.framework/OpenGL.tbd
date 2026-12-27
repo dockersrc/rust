@@ -1,0 +1,10 @@
+--- !tapi-tbd
+tbd-version: 4
+targets: [ x86_64-macos, arm64-macos ]
+install-name: '/System/Library/Frameworks/OpenGL.framework/Versions/A/OpenGL'
+exports:
+  - targets: [ x86_64-macos, arm64-macos ]
+    symbols:
+      - '_CGLErrorString'
+      - '_CGLSetParameter'
+...

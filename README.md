@@ -575,12 +575,16 @@ cross build --release --target powerpc64le-unknown-linux-gnu
 ### Caveats
 
 - **No Apple SDK.** macOS targets build with `cargo zigbuild`. `SDKROOT`
-  points at stubs in `/usr/local/share/macos-sdk` for `CoreFoundation`,
-  `Foundation`, `IOKit`, `OpenDirectory`, `Security`, `SystemConfiguration`
-  and `libobjc`. A stub lists only the symbols that `sqlx` (postgres),
-  `sysinfo`, `hickory-resolver`, `rustls-native-certs` and
-  `rustls-platform-verifier` link; any other framework or symbol fails at the
-  link step.
+  points at stubs in `/usr/local/share/macos-sdk` for `AppKit`,
+  `ApplicationServices`, `Carbon`, `CoreFoundation`, `CoreGraphics`,
+  `CoreText`, `CoreVideo`, `Foundation`, `IOKit`, `Metal`, `OpenDirectory`,
+  `OpenGL`, `QuartzCore`, `Security`, `SystemConfiguration` and `libobjc`.
+  A stub lists only the symbols linked by the crates it was made for
+  (`sqlx`, `sysinfo`, `hickory-resolver`, `rustls`, and the GUI crates
+  `eframe`, `iced`, `slint`, `wgpu`, `arboard` and `rfd`); any other
+  framework or symbol fails at the link step. A crate that compiles
+  Objective-C (for example `notify-rust` on macOS) cannot build: there are
+  no Apple headers.
 - **Windows MSVC ABI** (`*-pc-windows-msvc`) is not supported — use
   `*-pc-windows-gnu` or `*-pc-windows-gnullvm`.
 - **Embedded targets** (`thumbv*`, `riscv32*-none-*`) require `no_std` source

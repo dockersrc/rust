@@ -1,0 +1,18 @@
+--- !tapi-tbd
+tbd-version: 4
+targets: [ x86_64-macos, arm64-macos ]
+install-name: '/System/Library/Frameworks/CoreText.framework/Versions/A/CoreText'
+exports:
+  - targets: [ x86_64-macos, arm64-macos ]
+    symbols:
+      - '_CTFontCollectionCreateFromAvailableFonts'
+      - '_CTFontCollectionCreateMatchingFontDescriptors'
+      - '_CTFontCopyFamilyName'
+      - '_CTFontCreateForString'
+      - '_CTFontCreateForStringWithLanguage'
+      - '_CTFontCreateUIFontForLanguage'
+      - '_CTFontCreateWithFontDescriptor'
+      - '_CTFontDescriptorCopyAttribute'
+      - '_CTFontDescriptorCreateWithAttributes'
+      - '_kCTFontURLAttribute'
+...
