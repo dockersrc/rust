@@ -181,6 +181,10 @@ volumes:
 | `bash` | Shell |
 | `shfmt` | Shell script formatter |
 | `shellcheck` | Shell script linter |
+| `actionlint` | GitHub Actions workflow linter |
+| `markdownlint-cli2` | Markdown linter |
+| `jq` | JSON processor |
+| `yq` | YAML and JSON processor |
 
 ### Toolchain (via rustup — stable)
 

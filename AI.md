@@ -128,13 +128,17 @@ In doubt, do not delete: report the wrong type. The reverse never applies: a dir
 8. **Only `root/`, `tmp/`, and `usr/` may exist at `rootfs/` top level** (PART 1).
 9. **Maintenance runs through the `dockersrc-bootstrap` agent** — do not improvise the
    update procedure from memory.
-10. **Output streams and exit codes** — every script under `rootfs/` (setup, entrypoint,
+10. **Research uncertain external facts** — internet access is available and must be
+    used to check current authoritative documentation, project sites, standards/RFCs,
+    release notes, security advisories/CVEs, and other sources needed to verify a
+    technical fact; ask only if a project-specific behavior choice remains undefined.
+11. **Output streams and exit codes** — every script under `rootfs/` (setup, entrypoint,
    init.d, bin) writes errors, warnings and usage to stderr (`>&2`) and requested output to
    stdout, and every non-zero exit has a one-line reason on stderr. Exit codes: `0` success,
    `1` general error, `2` usage, `69` unavailable (unsupported arch or OS, missing tool,
    download failed), `75` temporary failure, `77` permission denied, `78` invalid
    configuration (sysexits.h for `65`-`78`); `__script_exit N` takes the same codes.
-11. **Truthy/falsey:** Booleans are never hardcoded: every value or reply is read with `__is_true` / `__is_false`, never compared with a literal `yes`, `no`, `1`, `0`, `true`, `false` or `on`. Empty or unset takes the default. `ask` is neither: it means prompt the user and read the reply with the same helpers (an empty reply takes the default, anything else unrecognized asks again; with no TTY the default applies).
+12. **Truthy/falsey:** Booleans are never hardcoded: every value or reply is read with `__is_true` / `__is_false`, never compared with a literal `yes`, `no`, `1`, `0`, `true`, `false` or `on`. Empty or unset takes the default. `ask` is neither: it means prompt the user and read the reply with the same helpers (an empty reply takes the default, anything else unrecognized asks again; with no TTY the default applies).
 
 ```bash
 # The one list of boolean words
