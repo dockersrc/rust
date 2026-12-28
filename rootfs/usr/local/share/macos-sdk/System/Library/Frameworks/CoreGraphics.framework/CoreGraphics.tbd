@@ -25,11 +25,13 @@ exports:
       - '_CGDisplaySetDisplayMode'
       - '_CGGetActiveDisplayList'
       - '_CGImageCreate'
+      - '_CGImageRelease'
       - '_CGMainDisplayID'
       - '_CGReleaseDisplayFadeReservation'
       - '_CGRestorePermanentDisplayConfiguration'
       - '_CGSMainConnectionID'
       - '_CGSSetWindowBackgroundBlurRadius'
       - '_CGShieldingWindowLevel'
+      - '_CGWindowListCreateImage'
       - '_CGWarpMouseCursorPosition'
 ...

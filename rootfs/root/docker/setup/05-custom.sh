@@ -229,6 +229,10 @@ PROFILE
 # Work directories mounted or referenced in the README
 mkdir -p /app /work /root/app /root/project /data/build /root/.cache/sccache
 
+# Pin the Markdown CLI so its Node.js engine requirement stays compatible with the image.
+npm install --global --no-audit --no-fund markdownlint-cli2@0.18.1
+markdownlint-cli2 --version
+
 # - - - - - - - - - - - - - - - - - - - - - - - - -
 # Set the exit code
 exitCode=$?
