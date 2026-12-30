@@ -1,4 +1,4 @@
-# CasjaysDev Docker Base Image Specification (dockersrc)
+# CasjaysDev Docker Base Image Specification (dockersrc) - 0.0.202612301200
 
 **Name**: {name}
 
