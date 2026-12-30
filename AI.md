@@ -559,6 +559,15 @@ Image `ENV`: `ENV`, `SHELL`, `PATH`, `TZ`, `TIMEZONE`, `LANG`, `TERM`,
 | `DOCKER_ENTYPOINT_PORTS_WEB` / `DOCKER_ENTYPOINT_PORTS_SRV` | Ports passed to the entrypoint |
 | `DOCKER_ENTYPOINT_HEALTH_APPS` / `DOCKER_ENTYPOINT_HEALTH_ENDPOINTS` | Healthcheck targets |
 
+### Toolchain image display packages
+
+The `dockersrc/go`, `dockersrc/rust` and `dockersrc/blood` images carry a virtual
+display for GUI tests, listed in `.env.scripts` `ENV_PACKAGES` and the Dockerfile
+`PACK_LIST`: `xvfb xdotool imagemagick sway grim`, plus software rendering and a
+font (Alpine: `mesa-dri-gallium mesa-vulkan-swrast ttf-dejavu`; Debian:
+`libgl1-mesa-dri mesa-vulkan-drivers fonts-dejavu-core`). Keep the README
+`Included tools` text aligned.
+
 ### Go and Rust toolchain image packages
 
 The `dockersrc/go` and `dockersrc/rust` images include Alpine packages

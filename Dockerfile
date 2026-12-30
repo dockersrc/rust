@@ -226,7 +226,7 @@ ARG SHELL_OPTS
 ARG PATH
 ARG TARGETARCH
 
-ARG PACK_LIST="bash tini bash-completion git curl wget sudo unzip iproute2 openrc msmtp openssl jq yq-go actionlint tzdata mailcap ncurses util-linux pciutils usbutils coreutils binutils findutils grep rsync zip py3-pip procps net-tools sed gawk attr readline lsof less shadow ca-certificates nodejs npm shfmt shellcheck "
+ARG PACK_LIST="bash tini bash-completion git curl wget sudo unzip iproute2 openrc msmtp openssl jq yq-go actionlint tzdata mailcap ncurses util-linux pciutils usbutils coreutils binutils findutils grep rsync zip py3-pip procps net-tools sed gawk attr readline lsof less shadow ca-certificates nodejs npm shfmt shellcheck xvfb xdotool imagemagick sway grim mesa-dri-gallium mesa-vulkan-swrast ttf-dejavu "
 
 ENV ENV=~/.profile
 ENV SHELL="/bin/sh"

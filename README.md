@@ -174,6 +174,17 @@ volumes:
 
 ## 🔧 Included tools
 
+### Display (virtual, for GUI tests)
+
+| Tool | Purpose |
+|------|---------|
+| `Xvfb` | Virtual X11 server |
+| `xdotool` | Drive and resize X11 windows |
+| `magick import` | Capture the X11 screen (ImageMagick) |
+| `sway` | Wayland compositor, run headless (needs `--cap-add SYS_NICE` where it carries a file capability) |
+| `grim` | Capture the Wayland screen |
+| Mesa | Software OpenGL and Vulkan rendering |
+
 ### Shell
 
 | Tool | Purpose |
